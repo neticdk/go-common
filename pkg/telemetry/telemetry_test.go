@@ -58,6 +58,37 @@ func TestNewWithPrometheusRegistry(t *testing.T) {
 	assert.Contains(t, rec.Body.String(), `telemetry_sdk_language="go"`, "metrics keep the SDK attributes")
 }
 
+func TestNewWithoutScopeInfo(t *testing.T) {
+	t.Setenv("OTEL_TRACES_EXPORTER", "none")
+	ctx := context.Background()
+
+	tests := []struct {
+		name      string
+		opts      []Option
+		wantScope bool
+	}{
+		{name: "default", wantScope: true},
+		{name: "without scope info", opts: []Option{WithoutScopeInfo()}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			reg := promclient.NewRegistry()
+			tel, err := New(ctx, append([]Option{WithPrometheusRegistry(reg, reg)}, tt.opts...)...)
+			require.NoError(t, err)
+			t.Cleanup(func() { assert.NoError(t, tel.Shutdown(ctx)) })
+
+			counter, err := tel.MeterProvider.Meter("test").Int64Counter("requests")
+			require.NoError(t, err)
+			counter.Add(ctx, 1)
+
+			rec := httptest.NewRecorder()
+			tel.MetricsHandler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+			assert.Regexp(t, `(?m)^requests_total`, rec.Body.String())
+			assert.Equal(t, tt.wantScope, strings.Contains(rec.Body.String(), "otel_scope_name="), rec.Body.String())
+		})
+	}
+}
+
 func TestNewMetricsServer(t *testing.T) {
 	t.Setenv("OTEL_TRACES_EXPORTER", "none")
 	ctx := context.Background()
