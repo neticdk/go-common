@@ -36,6 +36,7 @@ type config struct {
 	envConfig   bool
 	registerer  promclient.Registerer
 	gatherer    promclient.Gatherer
+	noScopeInfo bool
 	// logListenErrors keeps the metrics server's listen errors out of the
 	// returned error, as ConfigureTelemetry has always done.
 	logListenErrors bool
@@ -80,6 +81,14 @@ func WithPrometheusRegistry(reg promclient.Registerer, gatherer promclient.Gathe
 	return func(c *config) {
 		c.registerer = reg
 		c.gatherer = gatherer
+	}
+}
+
+// WithoutScopeInfo leaves the otel_scope_name, otel_scope_version and otel_scope_schema_url labels out of the Prometheus metrics. Use it when
+// alerts or recording rules keep every label of a series and the labels would end up in their output.
+func WithoutScopeInfo() Option {
+	return func(c *config) {
+		c.noScopeInfo = true
 	}
 }
 
@@ -203,6 +212,9 @@ func (t *Telemetry) setupMetrics(ctx context.Context, cfg *config, logger *slog.
 	var pOpts []prometheus.Option
 	if cfg.registerer != nil {
 		pOpts = append(pOpts, prometheus.WithRegisterer(cfg.registerer))
+	}
+	if cfg.noScopeInfo {
+		pOpts = append(pOpts, prometheus.WithoutScopeInfo())
 	}
 	exporter, err := prometheus.New(pOpts...)
 	if err != nil {
