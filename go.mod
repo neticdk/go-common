@@ -1,6 +1,6 @@
 module github.com/neticdk/go-common
 
-go 1.26.11
+go 1.27.0
 
 require (
 	atomicgo.dev/keyboard v0.2.11
@@ -16,10 +16,10 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/go-github/v86 v86.0.0
-	github.com/jsonnet-bundler/jsonnet-bundler v0.6.0
+	github.com/jsonnet-bundler/jsonnet-bundler v0.6.1
 	github.com/labstack/echo/v4 v4.16.6
 	github.com/mattn/go-isatty v0.0.24
-	github.com/mattn/go-shellwords v1.0.17
+	github.com/mattn/go-shellwords v1.0.18
 	github.com/migueleliasweb/go-github-mock v1.5.0
 	github.com/mitchellh/go-wordwrap v1.0.1
 	github.com/neticdk/go-stdlib v1.0.1
